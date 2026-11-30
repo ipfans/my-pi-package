@@ -62,14 +62,6 @@ packages:
     description: Web search and page fetch
     hint: Built-in web search and URL fetching.
 
-  - id: pi-fff
-    category: core
-    type: npm
-    package: "@ff-labs/pi-fff"
-    version: latest
-    description: Fast file and content search
-    hint: Replaces find/grep with FFF — fuzzy file search and SIMD-accelerated content search.
-
   - id: memory
     category: core
     type: npm
@@ -128,6 +120,14 @@ packages:
     description: Cache optimizer
     hint: Optimize prompt/cache usage for lower latency and cost.
 
+  - id: pi-otel
+    category: core
+    type: npm
+    package: pi-otel
+    version: latest
+    description: OpenTelemetry tracing
+    hint: Export model requests and tool calls as traces via OTLP.
+
   - id: structured-output
     category: core
     type: npm
@@ -139,10 +139,20 @@ packages:
   - id: goal
     category: core
     type: npm
-    package: "@narumitw/pi-goal"
+    package: pi-goal-x
     version: latest
+    legacy_sources:
+      - "npm:@narumitw/pi-goal"
     description: Goal tracking
-    hint: Track and drive agent work against explicit goals.
+    hint: Use /goal to plan and pursue goals with optional completion auditing.
+
+  - id: advisor-flow
+    category: core
+    type: npm
+    package: pi-advisor-flow
+    version: latest
+    description: Advisor and executor workflow
+    hint: Get a second opinion from a configurable advisor model.
 
   - id: chrome
     category: core
@@ -203,6 +213,14 @@ packages:
     description: Context window usage visualization
     hint: /context shows a dot-grid of system prompt, tools, and messages; /context details opens a breakdown overlay.
 
+  - id: pi-context-view
+    category: ui
+    type: npm
+    package: pi-context-view
+    version: latest
+    description: Context usage and injection inspector
+    hint: Visualize context usage and inspect the system prompt, tool definitions, and extension injections.
+
   - id: raw-paste
     category: ui
     type: npm
@@ -244,6 +262,16 @@ packages:
     version: latest
     description: Information-rich statusline footer
     hint: Replaces the footer with model, git, context, and time — zero-config powerline UI.
+
+  - id: pretty
+    category: ui
+    type: npm
+    package: "@heyhuynhgiabuu/pi-pretty"
+    version: latest
+    legacy_sources:
+      - "npm:@ff-labs/pi-fff"
+    description: Enhanced terminal tool output
+    hint: Highlight file reads and shell output, and search with bundled FFF.
 
   # --- research ---
   - id: autoresearch
@@ -292,13 +320,13 @@ packages:
     hint: Maps Pi colors to ANSI 0–15 so Pi inherits your terminal's own color palette.
 
   # --- providers ---
-  - id: dsh-minimal
+  - id: pi-cursor-sdk
     category: providers
     type: npm
-    package: pi-dsh-minimal
+    package: pi-cursor-sdk
     version: latest
-    description: DeepSeek Harness adapter
-    hint: Optimize DeepSeek V4 Pro and Flash with an anchored first-turn tool surface.
+    description: Cursor SDK provider
+    hint: Use Cursor models in Pi through the Cursor SDK.
 
   - id: xai-oauth
     category: providers
