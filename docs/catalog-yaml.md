@@ -52,16 +52,6 @@ packages:
     # legacy_sources: []
     # depends_on: []
 
-  - id: memory
-    category: core
-    type: npm
-    package: pi-memory-md
-    version: latest
-    legacy_sources:
-      - git:github.com/VandeeFeng/pi-memory-md
-    description: "Markdown-backed memory"
-    hint: "Persistent memory stored as Markdown files."
-
   - id: todos
     category: ui
     type: npm

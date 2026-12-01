@@ -65,12 +65,13 @@ packages:
   - id: memory
     category: core
     type: npm
-    package: pi-memory-md
+    package: pi-memory
     version: latest
     legacy_sources:
+      - npm:pi-memory-md
       - git:github.com/VandeeFeng/pi-memory-md
-    description: Markdown-backed memory
-    hint: Persistent memory stored as Markdown files.
+    description: Persistent Markdown memory
+    hint: Keep long-term memory, daily logs, and a scratchpad with optional qmd search.
 
   - id: plan
     category: core

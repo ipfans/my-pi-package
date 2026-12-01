@@ -15,6 +15,7 @@ func TestLoadEmbedded(t *testing.T) {
 	for _, id := range []string{
 		"extension-settings",
 		"subagents",
+		"memory",
 		"goal",
 		"advisor-flow",
 		"pretty",
@@ -58,8 +59,8 @@ func TestSourceResolution(t *testing.T) {
 		},
 		{
 			name: "git latest",
-			pkg:  Package{Type: TypeGit, Repo: "github.com/VandeeFeng/pi-memory-md", Version: VersionLatest},
-			want: "git:github.com/VandeeFeng/pi-memory-md",
+			pkg:  Package{Type: TypeGit, Repo: "github.com/tintinweb/pi-manage-todo-list", Version: VersionLatest},
+			want: "git:github.com/tintinweb/pi-manage-todo-list",
 		},
 		{
 			name: "git pinned",
@@ -133,7 +134,7 @@ func TestCatalogMatchesUserPackages(t *testing.T) {
 		"npm:pi-ask-user",
 		"npm:pi-mcp-adapter",
 		"npm:pi-web-access",
-		"npm:pi-memory-md",
+		"npm:pi-memory",
 		"npm:@devkade/pi-plan",
 		"npm:pi-simplify",
 		"npm:pi-add-dir",
