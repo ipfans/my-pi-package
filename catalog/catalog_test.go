@@ -22,6 +22,7 @@ func TestLoadEmbedded(t *testing.T) {
 		"cache-optimizer",
 		"pi-otel",
 		"pi-cursor-sdk",
+		"antigravity-bridge",
 		"xai-oauth",
 		"cliproxyapi-provider",
 		"pi-context-usage",
@@ -165,6 +166,7 @@ func TestCatalogMatchesUserPackages(t *testing.T) {
 		"npm:pi-otel",
 		"npm:@ipfans/pi-structured-output",
 		"npm:pi-cursor-sdk",
+		"npm:@estebanforge/pi-antigravity-bridge",
 		"npm:pi-xai-oauth",
 		"npm:@router-for-me/pi-cliproxyapi-provider",
 	}

@@ -53,18 +53,22 @@ func (p PluginSkills) SkillNames() []string {
 	return names
 }
 
-// marketplace paths relative to repo root, first found wins.
+// Marketplace paths in plugin precedence order, relative to the repo root.
 var marketplaceRelPaths = []string{
 	".claude-plugin/marketplace.json",
 	".agents/plugins/marketplace.json",
 }
 
-// LoadMarketplace reads marketplace.json from a cloned or local marketplace root.
+// LoadMarketplace merges manifests in order, keeping the first definition of each
+// plugin name. The returned label lists all manifests read, separated by commas.
 func LoadMarketplace(root string) (*Marketplace, string, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return nil, "", fmt.Errorf("resolving marketplace root: %w", err)
 	}
+	var merged Marketplace
+	var manifests []string
+	seen := make(map[string]bool)
 	for _, rel := range marketplaceRelPaths {
 		path := filepath.Join(root, filepath.FromSlash(rel))
 		data, err := os.ReadFile(path)
@@ -81,10 +85,21 @@ func LoadMarketplace(root string) (*Marketplace, string, error) {
 		if len(m.Plugins) == 0 {
 			return nil, "", fmt.Errorf("%s: no plugins listed", path)
 		}
-		return &m, rel, nil
+		manifests = append(manifests, rel)
+		merged.Name = firstNonEmpty(merged.Name, m.Name)
+		for _, p := range m.Plugins {
+			if seen[p.Name] {
+				continue
+			}
+			seen[p.Name] = true
+			merged.Plugins = append(merged.Plugins, p)
+		}
 	}
-	return nil, "", fmt.Errorf("no marketplace.json found under %s (tried %s)",
-		root, strings.Join(marketplaceRelPaths, ", "))
+	if len(manifests) == 0 {
+		return nil, "", fmt.Errorf("no marketplace.json found under %s (tried %s)",
+			root, strings.Join(marketplaceRelPaths, ", "))
+	}
+	return &merged, strings.Join(manifests, ", "), nil
 }
 
 // DiscoverPluginsWithSkills resolves each plugin using Claude marketplace semantics.

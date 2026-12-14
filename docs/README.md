@@ -2,11 +2,11 @@
 
 本目录存放 **my-pi-package** 的设计与实现文档。
 
-| 文档 | 内容 |
-| --- | --- |
-| [install-flow.md](./install-flow.md) | CLI 安装与命令流程 |
-| [catalog-yaml.md](./catalog-yaml.md) | YAML 插件目录：字段、版本锁定 / `latest` |
-| [go-architecture.md](./go-architecture.md) | Go 包布局、bubbletea TUI、发布 |
+| 文档                                       | 内容                                     |
+| ------------------------------------------ | ---------------------------------------- |
+| [install-flow.md](./install-flow.md)       | CLI 安装与命令流程                       |
+| [catalog-yaml.md](./catalog-yaml.md)       | YAML 插件目录：字段、版本锁定 / `latest` |
+| [go-architecture.md](./go-architecture.md) | Go 包布局、bubbletea TUI、发布           |
 
 ## 约定
 

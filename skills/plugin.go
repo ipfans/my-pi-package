@@ -42,7 +42,7 @@ const pluginManifestRel = ".claude-plugin/plugin.json"
 // Discover loads skills from a repo root using Claude Code semantics.
 //
 // Priority:
-//  1. marketplace.json (Claude distribution unit) when present
+//  1. merged Claude and Codex marketplace manifests when present
 //  2. otherwise single-plugin discovery (plugin.json and/or default layout)
 func Discover(root string) (*DiscoverResult, error) {
 	root, err := filepath.Abs(root)

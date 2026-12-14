@@ -371,10 +371,10 @@ Source for install:
   git URL        Any https:// or git@ remote
   local path     Existing marketplace or plugin directory
 
-Manifest priority (first found wins):
-  .claude-plugin/marketplace.json     multi-plugin; Claude skills semantics; TUI picks plugins
-  .agents/plugins/marketplace.json
-  else single-plugin (plugin.json + skills/ + root SKILL.md); TUI picks skills
+Marketplace manifests (merged by plugin name):
+  .claude-plugin/marketplace.json     Claude entries take precedence
+  .agents/plugins/marketplace.json    adds Codex-only plugins
+  If neither exists, discover a single plugin via plugin.json, skills/ or root SKILL.md.
 
 Options:
   -l, --local        Use project .agents/skills instead of ~/.pi/agent/skills

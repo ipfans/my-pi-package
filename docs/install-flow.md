@@ -139,11 +139,9 @@ my-pi-package skills install ./local/marketplace
 my-pi-package skills remove
 ```
 
-**Manifest 优先级（先找到的生效）：**
+**Marketplace 清单合并规则：**
 
-1. `.claude-plugin/marketplace.json`  
-2. `.agents/plugins/marketplace.json`  
-3. 否则单插件发现：`.claude-plugin/plugin.json`（可选）+ 默认布局  
+先读取 `.claude-plugin/marketplace.json`，再读取 `.agents/plugins/marketplace.json`，按原顺序合并插件。同名插件只保留首次出现的定义，因此 Claude 清单优先。两份清单都不存在时，才按单插件布局发现 skills。
 
 对齐 [Claude Code plugins / marketplaces](https://code.claude.com/docs/en/plugins-reference) 的 skill 语义。
 
@@ -151,7 +149,7 @@ my-pi-package skills remove
 
 1. 解析 source：本地目录 / `owner/repo` → `https://github.com/owner/repo.git` / git URL  
 2. 远程则 `git clone --depth 1` 到临时目录  
-3. 按优先级加载 manifest  
+3. 读取并合并存在的 marketplace 清单。
 4. **marketplace 模式**  
    - 解析每个 plugin 的 `source`（字符串路径或 object 的 `path` / 相对 `url`）  
    - skill 发现（Claude）：  

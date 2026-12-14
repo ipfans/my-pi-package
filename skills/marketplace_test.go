@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -154,6 +155,37 @@ func TestLoadAgentsMarketplace(t *testing.T) {
 	}
 	if len(plugins) != 1 || plugins[0].Name != "p1" {
 		t.Fatalf("plugins = %+v", plugins)
+	}
+}
+
+func TestDiscoverMergesMarketplaces(t *testing.T) {
+	root := t.TempDir()
+	makeSkillTree(t, root, ".", map[string]string{
+		".claude-plugin/marketplace.json": `{"name":"claude", "plugins":[
+			{"name":"shared", "source":"./plugins/shared"},
+			{"name":"claude-only", "source":"./plugins/claude-only"}
+		]}`,
+		".agents/plugins/marketplace.json": `{"name":"codex", "plugins":[
+			{"name":"rex-claude", "source":{"source":"local", "path":"./plugins/rex-claude"}},
+			{"name":"shared", "source":"./plugins/unused"}
+		]}`,
+		"plugins/shared/skills/example/SKILL.md":       "# Shared\n",
+		"plugins/claude-only/skills/demo/SKILL.md":     "# Claude\n",
+		"plugins/rex-claude/skills/supervise/SKILL.md": "# Supervise\n",
+	})
+
+	disc, err := Discover(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := PluginNames(disc.Plugins); !slices.Equal(got, []string{"shared", "claude-only", "rex-claude"}) {
+		t.Fatalf("merged plugins = %v", got)
+	}
+	if _, ok := disc.Plugins[2].Skills["supervise"]; !ok {
+		t.Fatalf("rex-claude skills = %v", disc.Plugins[2].SkillNames())
+	}
+	if disc.Name != "claude" || disc.ManifestRel != ".claude-plugin/marketplace.json, .agents/plugins/marketplace.json" {
+		t.Fatalf("manifest = %q (%s)", disc.ManifestRel, disc.Name)
 	}
 }
 

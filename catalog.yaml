@@ -329,6 +329,14 @@ packages:
     description: Cursor SDK provider
     hint: Use Cursor models in Pi through the Cursor SDK.
 
+  - id: antigravity-bridge
+    category: providers
+    type: npm
+    package: "@estebanforge/pi-antigravity-bridge"
+    version: latest
+    description: Antigravity Gemini provider
+    hint: Requires the agy CLI installed and authenticated.
+
   - id: xai-oauth
     category: providers
     type: npm
