@@ -56,8 +56,6 @@ my-pi-package skills remove -y --only ce-plan
 
 Use a catalog ID or category with `--only` and `--except`. The install sources and versions are defined in [`catalog.yaml`](./catalog.yaml).
 
-To send `pi-otel` traces to Pydantic Logfire, see the [Logfire setup guide](./docs/pi-otel-logfire.md).
-
 ### Core
 
 | Catalog ID | npm package | Purpose |
