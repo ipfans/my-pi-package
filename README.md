@@ -43,7 +43,9 @@ my-pi-package doctor
 
 ### Skills (marketplace)
 
-Installs Claude-style plugin skills into `~/.pi/agent/skills` (or `.agents/skills` with `-l` for cross-agent project support), following marketplace/`plugin.json` skill path rules (default `skills/`, explicit `skills` paths, root `SKILL.md`).
+`skills install` and `skills remove` use `~/.agents/skills` by default so compatible harnesses can share skills. Use `-l` or `--local` for the current project's `./.agents/skills`. These paths are independent of `PI_CODING_AGENT_DIR`.
+
+Skill discovery follows marketplace and `plugin.json` rules for the default `skills/` directory, explicit `skills` paths, and a root `SKILL.md`.
 
 ```bash
 my-pi-package skills install ipfans/demo-plugin   # clone GitHub, TUI pick plugins

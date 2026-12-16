@@ -85,21 +85,23 @@ func runSkills(args []string) int {
 		printSkillsHelp()
 		return 0
 	}
+	target := skills.Dir(settings.Paths{Local: f.local})
+	if target == "" {
+		fmt.Fprintln(os.Stderr, "could not determine the skills directory")
+		return 1
+	}
 	switch f.action {
 	case "install":
-		return cmdSkillsInstall(f)
+		return cmdSkillsInstall(f, target)
 	case "remove":
-		return cmdSkillsRemove(f)
+		return cmdSkillsRemove(f, target)
 	default:
 		printSkillsHelp()
 		return 2
 	}
 }
 
-func cmdSkillsInstall(f skillsFlags) int {
-	paths := settings.Paths{Local: f.local}
-	target := skills.Dir(paths)
-
+func cmdSkillsInstall(f skillsFlags, target string) int {
 	fmt.Printf("Opening %s …\n", f.source)
 	repo, err := skills.OpenRepo(f.source)
 	if err != nil {
@@ -285,10 +287,7 @@ func selectPlugins(f skillsFlags, plugins []skills.PluginSkills) ([]string, int)
 	return nil, 2
 }
 
-func cmdSkillsRemove(f skillsFlags) int {
-	paths := settings.Paths{Local: f.local}
-	target := skills.Dir(paths)
-
+func cmdSkillsRemove(f skillsFlags, target string) int {
 	installed, err := skills.ListInstalled(target)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
@@ -377,7 +376,7 @@ Marketplace manifests (merged by plugin name):
   If neither exists, discover a single plugin via plugin.json, skills/ or root SKILL.md.
 
 Options:
-  -l, --local        Use project .agents/skills instead of ~/.pi/agent/skills
+  -l, --local        Use ./.agents/skills (default: ~/.agents/skills)
   -y, --yes          Non-interactive (no TUI)
   --all              With -y on install: install every skill (plugin.json) or every plugin
   --only <list>      With -y: skill names (plugin.json) or plugin names (marketplace); remove: skill names

@@ -125,11 +125,11 @@ parseArgs → 默认 install
 
 ## 5b. skills — marketplace / plugin skills
 
-将 Claude/Codex 风格仓库里的 **skill 目录** 拷贝到 agent 可加载路径。
+`skills install` 将 Claude/Codex 风格仓库里的 **skill 目录** 复制到 `.agents/skills`，供支持该路径的 harness 共享。`skills remove` 从同一目录删除所选 skills。两条命令都不受 `PI_CODING_AGENT_DIR` 影响。
 
 | 范围 | 路径 |
 | --- | --- |
-| 全局 | `~/.pi/agent/skills`（或 `$PI_CODING_AGENT_DIR/skills`） |
+| 全局 | `~/.agents/skills`（当前用户的所有项目共享） |
 | `-l` / `--local` | `./.agents/skills`（项目内多 agent 共享） |
 
 ```bash

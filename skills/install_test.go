@@ -94,8 +94,9 @@ func TestInstallAndRemove(t *testing.T) {
 func TestDirPaths(t *testing.T) {
 	home := t.TempDir()
 	cwd := t.TempDir()
-	global := Dir(settings.Paths{Home: home, AgentDir: filepath.Join(home, ".pi", "agent")})
-	wantGlobal := filepath.Join(home, ".pi", "agent", "skills")
+	t.Setenv("PI_CODING_AGENT_DIR", filepath.Join(home, "custom-pi"))
+	global := Dir(settings.Paths{Home: home})
+	wantGlobal := filepath.Join(home, ".agents", "skills")
 	if global != wantGlobal {
 		t.Fatalf("global = %q want %q", global, wantGlobal)
 	}
