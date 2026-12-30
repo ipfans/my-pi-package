@@ -267,6 +267,7 @@ func TestInstallFromPluginJSONPaths(t *testing.T) {
 	})
 	writePluginJSON(t, root, `{
   "name": "demo-plugin",
+  "version": "v1.2.3",
   "skills": [
     "./skills/engineering/ask-matt",
     "./skills/productivity/grill-me"
@@ -280,6 +281,9 @@ func TestInstallFromPluginJSONPaths(t *testing.T) {
 	filtered, err := FilterSkills(disc.Plugins[0], []string{"ask-matt"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got := VersionLabel(filtered.Version); got != "v1.2.3" {
+		t.Fatalf("filtered plugin version = %q", got)
 	}
 
 	target := filepath.Join(t.TempDir(), "skills")
@@ -301,5 +305,19 @@ func TestInstallFromPluginJSONPaths(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(target, "grill-me")); !os.IsNotExist(err) {
 		t.Fatal("grill-me should not be installed")
+	}
+}
+
+func TestSkillVersionLabel(t *testing.T) {
+	for _, tt := range []struct{ body, want string }{
+		{"---\nname: demo\nversion: 1.2.3\n---\n# Demo", "v1.2.3"},
+		{"---\nmetadata:\n  version: 'v2.0.0-rc.1'\n---\n", "v2.0.0-rc.1"},
+		{"---\nname: demo\n---\nversion: 3.0.0\n", ""},
+	} {
+		dir := t.TempDir()
+		makeSkillTree(t, dir, ".", map[string]string{"SKILL.md": tt.body})
+		if got := SkillVersionLabel(dir); got != tt.want {
+			t.Errorf("SkillVersionLabel(%q) = %q, want %q", tt.body, got, tt.want)
+		}
 	}
 }

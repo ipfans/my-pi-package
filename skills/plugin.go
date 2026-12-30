@@ -17,6 +17,7 @@ const (
 // PluginManifest is the minimal .claude-plugin/plugin.json shape we need.
 type PluginManifest struct {
 	Name        string   `json:"name"`
+	Version     string   `json:"version"`
 	Description string   `json:"description"`
 	Skills      PathList `json:"skills"` // string or []string relative paths
 	// Optional component fields — only used for strict:false conflict detection.
@@ -92,34 +93,47 @@ func discoverSinglePlugin(root string) (PluginSkills, string, string, error) {
 		return PluginSkills{}, "", "", err
 	}
 	var skillsField PathList
-	pluginName := filepath.Base(root)
-	desc := ""
+	p := PluginSkills{Name: filepath.Base(root)}
 	manifestLabel := "(auto)"
-	if ok && pm != nil {
+	if ok {
 		skillsField = pm.Skills
-		if pm.Name != "" {
-			pluginName = pm.Name
-		}
-		desc = pm.Description
+		p.Name = firstNonEmpty(pm.Name, p.Name)
+		p.Description = pm.Description
+		p.Version = pm.Version
 		manifestLabel = pluginManifestRel
 	}
 
-	skills, err := resolveSkills(root, skillResolutionOptions{
+	p.Skills, err = resolveSkills(root, skillResolutionOptions{
 		SkillsField:     skillsField,
 		MarketplaceRoot: false,
-		DefaultName:     pluginName,
+		DefaultName:     p.Name,
 	})
 	if err != nil {
 		return PluginSkills{}, "", "", err
 	}
-	if len(skills) == 0 {
+	if len(p.Skills) == 0 {
 		return PluginSkills{}, "", "", fmt.Errorf("no installable skills found under %s", root)
 	}
-	return PluginSkills{
-		Name:        pluginName,
-		Description: desc,
-		Skills:      skills,
-	}, pluginName, manifestLabel, nil
+	p.Version = pluginVersion(root, p.Version)
+	return p, p.Name, manifestLabel, nil
+}
+
+// Other plugin formats can supply a version without changing Claude skill discovery.
+func pluginVersion(root, version string) string {
+	if v := strings.TrimSpace(version); v != "" {
+		return v
+	}
+	for _, rel := range []string{".codex-plugin/plugin.json", "plugin.json"} {
+		data, err := os.ReadFile(filepath.Join(root, rel))
+		if err != nil {
+			continue
+		}
+		var meta struct{ Version string }
+		if json.Unmarshal(data, &meta) == nil && strings.TrimSpace(meta.Version) != "" {
+			return strings.TrimSpace(meta.Version)
+		}
+	}
+	return ""
 }
 
 // tryLoadPluginManifest reads .claude-plugin/plugin.json when present.
@@ -192,6 +206,7 @@ func pluginSkillsFromManifest(root string, pm *PluginManifest) (PluginSkills, er
 	}
 	return PluginSkills{
 		Name:        pluginName,
+		Version:     pm.Version,
 		Description: pm.Description,
 		Skills:      skills,
 	}, nil
@@ -219,11 +234,8 @@ func FilterSkills(p PluginSkills, names []string) (PluginSkills, error) {
 		}
 		out[n] = src
 	}
-	return PluginSkills{
-		Name:        p.Name,
-		Description: p.Description,
-		Skills:      out,
-	}, nil
+	p.Skills = out
+	return p, nil
 }
 
 // SelectSkillsByOnly resolves --only skill names against a plugin's skill map.

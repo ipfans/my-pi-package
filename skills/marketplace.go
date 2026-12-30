@@ -19,6 +19,7 @@ type Marketplace struct {
 // Plugin is one marketplace plugin entry.
 type Plugin struct {
 	Name        string          `json:"name"`
+	Version     string          `json:"version"`
 	Description string          `json:"description"`
 	Source      json.RawMessage `json:"source"`
 	// Skills is the Claude component path field (string or array of relative paths).
@@ -38,6 +39,7 @@ func (p Plugin) strictMode() bool {
 // PluginSkills is a plugin that has one or more skill directories.
 type PluginSkills struct {
 	Name        string
+	Version     string
 	Description string
 	// Skills maps skill name → absolute path of the skill directory.
 	Skills map[string]string
@@ -133,7 +135,14 @@ func DiscoverPluginsWithSkills(root string, m *Marketplace) ([]PluginSkills, err
 			return nil, fmt.Errorf("plugin %q: source %q is not a directory", p.Name, rel)
 		}
 
-		skills, err := resolveMarketplacePluginSkills(pluginDir, p)
+		nested, ok, err := tryLoadPluginManifest(pluginDir)
+		if err != nil {
+			return nil, fmt.Errorf("plugin %q: %w", p.Name, err)
+		}
+		if ok && (p.strictMode() || p.Version == "") {
+			p.Version = firstNonEmpty(strings.TrimSpace(nested.Version), p.Version)
+		}
+		skills, err := resolveMarketplacePluginSkills(pluginDir, rel == ".", p, nested)
 		if err != nil {
 			return nil, fmt.Errorf("plugin %q: %w", p.Name, err)
 		}
@@ -142,6 +151,7 @@ func DiscoverPluginsWithSkills(root string, m *Marketplace) ([]PluginSkills, err
 		}
 		out = append(out, PluginSkills{
 			Name:        p.Name,
+			Version:     pluginVersion(pluginDir, p.Version),
 			Description: p.Description,
 			Skills:      skills,
 		})
@@ -150,21 +160,10 @@ func DiscoverPluginsWithSkills(root string, m *Marketplace) ([]PluginSkills, err
 }
 
 // resolveMarketplacePluginSkills applies strict mode + Claude skill path rules.
-func resolveMarketplacePluginSkills(pluginDir string, p Plugin) (map[string]string, error) {
-	srcRel, err := resolvePluginSource(p.Source)
-	if err != nil {
-		return nil, err
-	}
-	marketRoot := srcRel == "."
-
-	nested, nestedOK, err := tryLoadPluginManifest(pluginDir)
-	if err != nil {
-		return nil, err
-	}
-
+func resolveMarketplacePluginSkills(pluginDir string, marketRoot bool, p Plugin, nested *PluginManifest) (map[string]string, error) {
 	if !p.strictMode() {
 		// Marketplace entry is the entire definition.
-		if nestedOK && componentFieldsDeclared(nested) {
+		if componentFieldsDeclared(nested) {
 			return nil, fmt.Errorf("strict:false but plugin.json declares component fields (skills/commands/agents/hooks/mcpServers/outputStyles)")
 		}
 		return resolveSkills(pluginDir, skillResolutionOptions{
@@ -177,7 +176,8 @@ func resolveMarketplacePluginSkills(pluginDir string, p Plugin) (map[string]stri
 	// strict:true (default): plugin.json is authority when present; marketplace supplements.
 	// Marketplace-root exclusive listing applies only to the marketplace side of the merge.
 	var fromPlugin map[string]string
-	if nestedOK {
+	if nested != nil {
+		var err error
 		fromPlugin, err = resolveSkills(pluginDir, skillResolutionOptions{
 			SkillsField:     nested.Skills,
 			MarketplaceRoot: false,
@@ -196,7 +196,7 @@ func resolveMarketplacePluginSkills(pluginDir string, p Plugin) (map[string]stri
 	if err != nil {
 		return nil, err
 	}
-	if nestedOK {
+	if nested != nil {
 		return mergeSkills(fromPlugin, fromMarket), nil
 	}
 	return fromMarket, nil

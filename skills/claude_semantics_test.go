@@ -222,11 +222,12 @@ func TestStrictTrueMergesPluginAndMarketplace(t *testing.T) {
 	plugin := filepath.Join(root, "plugins", "demo")
 	makeSkillTree(t, plugin, "skills/from-default", map[string]string{"SKILL.md": "# d\n"})
 	makeSkillTree(t, plugin, "extra/from-market", map[string]string{"SKILL.md": "# m\n"})
-	writeNestedPluginJSON(t, plugin, `{"name":"demo"}`)
+	writeNestedPluginJSON(t, plugin, `{"name":"demo","version":"1.2.3"}`)
 	writeMarketplace(t, root, `{
   "name": "m",
   "plugins": [{
     "name": "demo",
+    "version": "1.2.2",
     "source": "./plugins/demo",
     "skills": ["./extra/from-market"]
   }]
@@ -237,6 +238,9 @@ func TestStrictTrueMergesPluginAndMarketplace(t *testing.T) {
 	}
 	if len(plugins[0].Skills) != 2 {
 		t.Fatalf("skills = %v", plugins[0].SkillNames())
+	}
+	if plugins[0].Version != "1.2.3" {
+		t.Fatalf("plugin version = %q", plugins[0].Version)
 	}
 }
 

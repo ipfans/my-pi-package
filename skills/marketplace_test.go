@@ -162,12 +162,12 @@ func TestDiscoverMergesMarketplaces(t *testing.T) {
 	root := t.TempDir()
 	makeSkillTree(t, root, ".", map[string]string{
 		".claude-plugin/marketplace.json": `{"name":"claude", "plugins":[
-			{"name":"shared", "source":"./plugins/shared"},
+			{"name":"shared", "version":"0.2.1", "source":"./plugins/shared"},
 			{"name":"claude-only", "source":"./plugins/claude-only"}
 		]}`,
 		".agents/plugins/marketplace.json": `{"name":"codex", "plugins":[
-			{"name":"rex-claude", "source":{"source":"local", "path":"./plugins/rex-claude"}},
-			{"name":"shared", "source":"./plugins/unused"}
+			{"name":"rex-claude", "version":"0.7.0", "source":{"source":"local", "path":"./plugins/rex-claude"}},
+			{"name":"shared", "version":"1.0.0", "source":"./plugins/unused"}
 		]}`,
 		"plugins/shared/skills/example/SKILL.md":       "# Shared\n",
 		"plugins/claude-only/skills/demo/SKILL.md":     "# Claude\n",
@@ -180,6 +180,9 @@ func TestDiscoverMergesMarketplaces(t *testing.T) {
 	}
 	if got := PluginNames(disc.Plugins); !slices.Equal(got, []string{"shared", "claude-only", "rex-claude"}) {
 		t.Fatalf("merged plugins = %v", got)
+	}
+	if disc.Plugins[0].Version != "0.2.1" || disc.Plugins[1].Version != "" || disc.Plugins[2].Version != "0.7.0" {
+		t.Fatalf("unexpected versions in merged plugins: %+v", disc.Plugins)
 	}
 	if _, ok := disc.Plugins[2].Skills["supervise"]; !ok {
 		t.Fatalf("rex-claude skills = %v", disc.Plugins[2].SkillNames())

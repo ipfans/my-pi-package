@@ -5,7 +5,21 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
+	"unicode"
 )
+
+// VersionLabel adds a v to numeric versions for display.
+func VersionLabel(version string) string {
+	version = strings.TrimSpace(version)
+	if version == "" || strings.IndexFunc(version, unicode.IsControl) >= 0 {
+		return ""
+	}
+	if version[0] >= '0' && version[0] <= '9' {
+		return "v" + version
+	}
+	return version
+}
 
 // InstallResult summarizes a skills install run.
 type InstallResult struct {
@@ -34,6 +48,10 @@ func Install(targetDir string, plugins []PluginSkills, pluginOrder []string) (In
 		if !ok {
 			return res, fmt.Errorf("unknown plugin %q", name)
 		}
+		pluginLabel := p.Name
+		if version := VersionLabel(p.Version); version != "" {
+			pluginLabel += " " + version
+		}
 		for _, skillName := range p.SkillNames() {
 			src := p.Skills[skillName]
 			dest := filepath.Join(targetDir, skillName)
@@ -52,12 +70,16 @@ func Install(targetDir string, plugins []PluginSkills, pluginOrder []string) (In
 				res.Failed++
 				return res, fmt.Errorf("copying skill %s from plugin %s: %w", skillName, p.Name, err)
 			}
+			skillLabel := skillName
+			if version := SkillVersionLabel(src); version != "" {
+				skillLabel += " " + version
+			}
 			if replaced {
 				res.Replaced++
-				fmt.Printf("  ~ %-24s (%s, replaced)\n", skillName, p.Name)
+				fmt.Printf("  ~ %-24s (%s, replaced)\n", skillLabel, pluginLabel)
 			} else {
 				res.Installed++
-				fmt.Printf("  + %-24s (%s)\n", skillName, p.Name)
+				fmt.Printf("  + %-24s (%s)\n", skillLabel, pluginLabel)
 			}
 		}
 	}

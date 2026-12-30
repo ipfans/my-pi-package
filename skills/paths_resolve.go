@@ -4,9 +4,12 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 )
 
 // PathList unmarshals a Claude component path field that may be a string or []string.
@@ -234,6 +237,28 @@ func frontmatterName(skillMD string) string {
 		return val
 	}
 	return ""
+}
+
+// SkillVersionLabel reads the skill's own version, independent of the plugin release.
+func SkillVersionLabel(dir string) string {
+	f, err := os.Open(filepath.Join(dir, "SKILL.md"))
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+
+	r := bufio.NewReader(io.LimitReader(f, 1<<20))
+	if marker, _ := r.Peek(3); string(marker) != "---" {
+		return ""
+	}
+	var header struct {
+		Version  string
+		Metadata struct{ Version string }
+	}
+	if err := yaml.NewDecoder(r).Decode(&header); err != nil {
+		return ""
+	}
+	return VersionLabel(firstNonEmpty(header.Version, header.Metadata.Version))
 }
 
 func mergeSkills(dst, src map[string]string) map[string]string {

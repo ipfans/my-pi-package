@@ -206,11 +206,16 @@ func selectSkillsForInstall(f skillsFlags, p skills.PluginSkills) ([]string, int
 		items := make([]tui.PickItem, 0, len(names))
 		for _, name := range names {
 			items = append(items, tui.PickItem{
-				ID:    name,
-				Title: name,
+				ID:          name,
+				Title:       name,
+				Description: skills.SkillVersionLabel(p.Skills[name]),
 			})
 		}
-		res, err := tui.RunMultiSelect("Select skills to install", items, tui.MultiSelectOpts{
+		title := "Select skills to install"
+		if version := skills.VersionLabel(p.Version); version != "" {
+			title += fmt.Sprintf(" (%s %s)", p.Name, version)
+		}
+		res, err := tui.RunMultiSelect(title, items, tui.MultiSelectOpts{
 			DefaultAll:  true,
 			MinSelected: 1,
 		})
@@ -247,6 +252,14 @@ func selectPlugins(f skillsFlags, plugins []skills.PluginSkills) ([]string, int)
 		for _, p := range plugins {
 			n := len(p.Skills)
 			desc := fmt.Sprintf("(%d skill%s)", n, plural(n))
+			if version := skills.VersionLabel(p.Version); version != "" {
+				desc = version + "  " + desc
+			} else if n == 1 {
+				dir := p.Skills[p.SkillNames()[0]]
+				if version := skills.SkillVersionLabel(dir); version != "" {
+					desc = "(1 skill, " + version + ")"
+				}
+			}
 			if p.Description != "" {
 				desc = desc + "  " + p.Description
 			}
